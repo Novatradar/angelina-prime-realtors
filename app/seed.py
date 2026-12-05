@@ -46,7 +46,12 @@ DEFAULT_PROFILE = {
 }
 
 
-async def seed_initial_data(db: Database, settings: Settings) -> None:
+async def seed_initial_data(
+    db: Database,
+    settings: Settings,
+    *,
+    include_sample_properties: bool = False,
+) -> None:
     defaults = dict(DEFAULT_PROFILE)
     defaults["usd_uah_rate"] = f"{settings.default_usd_uah_rate:.2f}"
     await db.set_profile_defaults(defaults)
@@ -61,8 +66,7 @@ async def seed_initial_data(db: Database, settings: Settings) -> None:
                 area_id = await db.get_or_create_area(city_id, area_name)
                 loc_ids[(state_name, city_name, area_name)] = (state_id, city_id, area_id)
 
-    # Seed curated sample properties only on first run (when DB has 0 properties)
-    if await db.count_properties() > 0:
+    if not include_sample_properties or await db.count_properties() > 0:
         return
 
     samples = [

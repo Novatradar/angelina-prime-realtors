@@ -40,7 +40,7 @@ async def test_seed_locations_and_filtering(tmp_path: Path) -> None:
     settings = _make_settings(tmp_path)
     db = Database(settings.db_path)
     await db.init_db()
-    await seed_initial_data(db, settings)
+    await seed_initial_data(db, settings, include_sample_properties=True)
 
     states = await db.list_states()
     assert len(states) >= 4
@@ -113,7 +113,7 @@ async def test_bio_and_vip_subscribers(tmp_path: Path) -> None:
     settings = _make_settings(tmp_path)
     db = Database(settings.db_path)
     await db.init_db()
-    await seed_initial_data(db, settings)
+    await seed_initial_data(db, settings, include_sample_properties=True)
 
     profile = await db.get_profile()
     assert "Angelina" in profile["brand_name"]
@@ -136,7 +136,7 @@ async def test_web_app_endpoints(tmp_path: Path) -> None:
     settings = _make_settings(tmp_path)
     db = Database(settings.db_path)
     await db.init_db()
-    await seed_initial_data(db, settings)
+    await seed_initial_data(db, settings, include_sample_properties=True)
 
     app = create_web_app(db, settings)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
