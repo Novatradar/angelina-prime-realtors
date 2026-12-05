@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/noir.css?v=2" />
+</head>
+<body>
+  {% if not bot_username %}
+  <div id="localPreviewBanner" style="background:rgba(212,175,114,0.14);border-bottom:1px solid rgba(212,175,114,0.35);padding:10px 16px;text-align:center;font-size:0.86rem;">
+    <span style="color:#f4f0e8;">Local Preview Mode:</span>
+    <a href="/preview" style="color:#d4af72;font-weight:700;text-decoration:underline;margin-left:8px;">
+      Open Telegram Bot, Channel &amp; Angelina's Admin (/admin) Simulator →
+    </a>
+  </div>
+  <script>
+    if (window.self !== window.top) {
+      document.getElementById("localPreviewBanner").style.display = "none";
+    }
+  </script>
+  {% endif %}
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-title">{{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</span>
+        <span class="brand-sub" data-uk="{{ profile.get('tagline', 'Елітна нерухомість • Приватна колекція') }}" data-en="Luxury Real Estate • Private Collection">{{ profile.get('tagline', 'Елітна нерухомість • Приватна колекція') }}</span>
+      </a>
+      <nav class="header-nav">
+        <a href="#collection" data-uk="Колекція" data-en="Collection">Колекція</a>
+        <a href="#bio" data-uk="Про Ангеліну" data-en="About Angelina">Про Ангеліну</a>
+        <a href="#inquiry" data-uk="Приватний запит" data-en="Private Inquiry">Приватний запит</a>
+        {% if not bot_username %}
+        <a href="/preview" style="color:var(--gold);" data-uk="Telegram + Адмін" data-en="Telegram + Admin">Telegram + Адмін</a>
+        {% endif %}
+      </nav>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="currency-toggle" aria-label="Language">
+          <button class="lang-btn active" type="button" data-lang="uk">UA</button>
+          <button class="lang-btn" type="button" data-lang="en">EN</button>
+        </div>
+        <div class="currency-toggle" aria-label="Валюта">
+          <button class="currency-btn active" type="button" data-currency="USD">USD $</button>
+          <button class="currency-btn" type="button" data-currency="UAH">UAH ₴</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">Noir Private Collection • Ukraine</div>
+        <h1 class="hero-title" data-uk="Виняткова нерухомість для тих, хто обирає найкраще." data-en="Exceptional properties for those who choose the finest.">Виняткова нерухомість для тих, хто обирає найкраще.</h1>
+        <p class="hero-subtitle" data-uk="Кураторська добірка елітних апартаментів, приватних резиденцій, паркомісць та комор — для придбання та довгострокової оренди." data-en="A curated collection of luxury apartments, private villas, parking spaces, and storage units — for sale and long-term rent.">
+          Кураторська добірка елітних апартаментів, приватних резиденцій, паркомісць та комор — для придбання та довгострокової оренди.
+        </p>
+        <div class="hero-actions">
+          <a href="#collection" class="btn btn-gold" data-uk="Переглянути колекцію" data-en="Explore Collection">Переглянути колекцію</a>
+          {% if bot_username %}
+          <a href="https://t.me/{{ bot_username }}" target="_blank" rel="noopener" class="btn btn-outline" data-uk="Відкрити Telegram-бот" data-en="Open Telegram Bot">Відкрити Telegram-бот</a>
+          {% else %}
+          <a href="/preview" class="btn btn-outline" data-uk="Telegram-бот і Адмін (/admin)" data-en="Telegram Bot & Admin Simulator">Telegram-бот і Адмін (/admin)</a>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section id="collection" class="collection-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-uk="Приватний каталог" data-en="Private Portfolio">Приватний каталог</div>
+            <h2 class="section-title" data-uk="Актуальні об'єкти" data-en="Featured Properties">Актуальні об'єкти</h2>
+          </div>
+          <div class="results-meta" id="resultsCount">Знайдено об'єктів: {{ properties|length }}</div>
+        </div>
+
+        <div class="filters-panel">
+          <div class="filter-row">
+            <span class="filter-label" data-uk="Угода" data-en="Deal">Угода</span>
+            <div class="pill-group">
+              <button class="pill active" type="button" data-filter-group="deal_type" data-filter-value="" data-uk="Усі" data-en="All">Усі</button>
+              <button class="pill" type="button" data-filter-group="deal_type" data-filter-value="sale" data-uk="Продаж" data-en="For Sale">Продаж</button>
+              <button class="pill" type="button" data-filter-group="deal_type" data-filter-value="rent" data-uk="Оренда" data-en="For Rent">Оренда</button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-label" data-uk="Категорія" data-en="Type">Категорія</span>
+            <div class="pill-group">
+              <button class="pill active" type="button" data-filter-group="property_type" data-filter-value="" data-uk="Усі" data-en="All">Усі</button>
+              <button class="pill" type="button" data-filter-group="property_type" data-filter-value="apartment" data-uk="Квартири" data-en="Apartments">Квартири</button>
+              <button class="pill" type="button" data-filter-group="property_type" data-filter-value="house" data-uk="Будинки" data-en="Houses">Будинки</button>
+              <button class="pill" type="button" data-filter-group="property_type" data-filter-value="office" data-uk="Офіси" data-en="Offices">Офіси</button>
+              <button class="pill" type="button" data-filter-group="property_type" data-filter-value="parking" data-uk="Паркінг" data-en="Parking">Паркінг</button>
+              <button class="pill" type="button" data-filter-group="property_type" data-filter-value="storage" data-uk="Комори" data-en="Storages">Комори</button>
+            </div>
+          </div>
+
+          <div class="select-grid">
+            <select id="filterState" class="noir-select" aria-label="Область">
+              <option value="">Усі області</option>
+              {% for st in locations %}
+              <option value="{{ st.id }}">{{ st.name }}</option>
+              {% endfor %}
+            </select>
+            <select id="filterCity" class="noir-select" aria-label="Місто">
+              <option value="">Усі міста</option>
+            </select>
+            <select id="filterArea" class="noir-select" aria-label="Район">
+              <option value="">Усі райони</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="property-grid" id="propertyGrid">
+          {% for p in properties %}
+          <a class="property-card" href="/property/{{ p.id }}"
+             data-price-usd="{{ p.price_usd_formatted }}"
+             data-price-uah="{{ p.price_uah_formatted }}"
+             data-deal-type="{{ p.deal_type }}">
+            <div class="card-media">
+              {% if p.media_urls %}
+              <img src="{{ p.media_urls[0] }}" alt="{{ p.title }}" loading="lazy" />
+              {% else %}
+              <div class="card-placeholder">PRIME</div>
+              {% endif %}
+              <span class="card-badge">#{{ p.id }} • {{ p.deal_label }} • {{ p.property_type_label }}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-loc">{{ p.city_name }} • {{ p.area_name }}{% if p.address %} • {{ p.address }}{% endif %}</div>
+              <h3 class="card-title">{{ p.title }}</h3>
+              <div class="card-specs">
+                <span>{{ p.area_formatted }} м²</span>
+                {% if p.rooms %}<span>{{ p.rooms }} кімн.</span>{% endif %}
+                {% if p.floor %}<span>Поверх {{ p.floor }}</span>{% endif %}
+                {% if p.has_generator %}<span>⚡ Генератор ✅</span>{% endif %}
+                {% if p.has_inverter %}<span>🔋 Інвертор ✅</span>{% endif %}
+                {% if p.has_pool %}<span>🏊 Басейн ✅</span>{% endif %}
+                {% if p.pet_friendly %}<span>🐾 Тварини ✅</span>{% endif %}
+                {% if p.has_security %}<span>🛡 Охорона ✅</span>{% endif %}
+                <span>👁 {{ p.views_count or 0 }}</span>
+              </div>
+              <div class="card-footer">
+                <div>
+                  <div class="price-primary">{{ p.price_usd_formatted }}</div>
+                  <div class="price-secondary">{{ p.price_uah_formatted }}</div>
+                </div>
+                <span class="btn-outline" style="padding:7px 12px;font-size:0.72rem;">Детальніше →</span>
+              </div>
+            </div>
+          </a>
+          {% else %}
+          <div class="empty-state">Каталог наповнюється новими об'єктами.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="bio" class="bio-section">
+      <div class="container bio-grid">
+        <div class="bio-portrait-frame">
+          {% if profile.get('portrait_path') %}
+          <img src="/uploads/{{ profile.get('portrait_path') }}" alt="{{ profile.get('brand_name', 'Angelina') }}" />
+          {% else %}
+          <div class="bio-monogram">A</div>
+          {% endif %}
+        </div>
+        <div>
+          <div class="section-kicker" data-uk="Персональний брокер" data-en="Private Real Estate Advisor">Персональний брокер</div>
+          <h2 class="section-title">{{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</h2>
+          <p class="bio-text">{{ profile.get('bio_text', '') }}</p>
+          <div class="bio-highlights">
+            {% if profile.get('experience_years') %}
+            <div class="bio-stat">
+              <div class="bio-stat-label" data-uk="Експертиза" data-en="Expertise">Експертиза</div>
+              <div class="bio-stat-val">{{ profile.get('experience_years') }}</div>
+            </div>
+            {% endif %}
+            {% if profile.get('deals_highlight') %}
+            <div class="bio-stat">
+              <div class="bio-stat-label" data-uk="Спеціалізація" data-en="Focus">Спеціалізація</div>
+              <div class="bio-stat-val">{{ profile.get('deals_highlight') }}</div>
+            </div>
+            {% endif %}
+            {% if profile.get('office_address') %}
+            <div class="bio-stat">
+              <div class="bio-stat-label" data-uk="Контактна адреса" data-en="Contact Address">Контактна адреса</div>
+              <div class="bio-stat-val">{{ profile.get('office_address') }}</div>
+            </div>
+            {% endif %}
+            <div class="bio-stat">
+              <div class="bio-stat-label" data-uk="Підписників каналу" data-en="Telegram Channel Members">Підписників каналу</div>
+              <div class="bio-stat-val">{{ profile.get('channel_members_count', '0') }}</div>
+            </div>
+          </div>
+          <div class="contact-links">
+            {% if profile.get('telegram_handle') %}
+            <a href="https://t.me/{{ profile.get('telegram_handle').lstrip('@') }}" target="_blank" rel="noopener" class="btn btn-gold">
+              Telegram {{ profile.get('telegram_handle') }}
+            </a>
+            {% endif %}
+            {% if profile.get('phone') %}
+            <a href="tel:{{ profile.get('phone') }}" class="btn btn-outline">{{ profile.get('phone') }}</a>
+            {% endif %}
+            {% if profile.get('instagram') %}
+            <a href="https://instagram.com/{{ profile.get('instagram').lstrip('@') }}" target="_blank" rel="noopener" class="btn btn-outline">
+              Instagram {{ profile.get('instagram') }}
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="inquiry" class="inquiry-section">
+      <div class="container">
+        <div class="inquiry-box">
+          <div class="section-kicker" data-uk="Конфіденційна консультація" data-en="Confidential Consultation">Конфіденційна консультація</div>
+          <h2 class="section-title" data-uk="Підібрати об'єкт за вашим запитом" data-en="Request a Private Selection">Підібрати об'єкт за вашим запитом</h2>
+          <p style="color:var(--muted);margin-top:8px;" data-uk="Частина ексклюзивних резиденцій продається у закритому форматі. Залиште контакт — Ангеліна надішле персональну добірку." data-en="Many exclusive residences are offered off-market. Leave your contact and Angelina will prepare a tailored selection.">
+            Частина ексклюзивних резиденцій продається у закритому форматі. Залиште контакт — Ангеліна надішле персональну добірку.
+          </p>
+          <form class="inquiry-form" id="inquiryForm">
+            <input class="noir-input" type="text" name="full_name" placeholder="Ваше ім'я / Your Name" required />
+            <input class="noir-input" type="text" name="contact_info" placeholder="Телефон або Telegram / Phone or @username" required />
+            <textarea class="noir-textarea" name="note" rows="3" placeholder="Місто, район, тип об'єкта / Preferred area, type, budget"></textarea>
+            <button type="submit" class="btn btn-gold" data-uk="Надіслати запит" data-en="Send Private Inquiry">Надіслати запит</button>
+            <div class="form-status" id="inquiryStatus"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>{{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</span>
+      <span>Приватна колекція елітної нерухомості</span>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js?v=3"></script>
+</body>
+</html>

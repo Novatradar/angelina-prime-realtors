@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ prop.title }} — {{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/noir.css?v=2" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-title">{{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</span>
+        <span class="brand-sub">{{ profile.get('tagline', 'Елітна нерухомість • Приватна колекція') }}</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="currency-toggle" aria-label="Language">
+          <button class="lang-btn active" type="button" data-lang="uk">UA</button>
+          <button class="lang-btn" type="button" data-lang="en">EN</button>
+        </div>
+        <div class="currency-toggle" aria-label="Валюта">
+          <button class="currency-btn active" type="button" data-currency="USD">USD $</button>
+          <button class="currency-btn" type="button" data-currency="UAH">UAH ₴</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="detail-section">
+    <div class="container">
+      <a href="/" class="back-link">← Повернутися до каталогу</a>
+
+      <div class="detail-grid">
+        <div>
+          <div class="gallery-main">
+            {% if prop.media_urls %}
+            <img id="galleryMainImg" src="{{ prop.media_urls[0] }}" alt="{{ prop.title }}" />
+            {% else %}
+            <div class="card-placeholder">PRIME</div>
+            {% endif %}
+          </div>
+          {% if prop.media_urls|length > 1 %}
+          <div class="gallery-thumbs">
+            {% for url in prop.media_urls %}
+            <div class="gallery-thumb {% if loop.first %}active{% endif %}" data-src="{{ url }}">
+              <img src="{{ url }}" alt="Фото {{ loop.index }}" />
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="detail-panel"
+             data-price-usd="{{ prop.price_usd_formatted }}"
+             data-price-uah="{{ prop.price_uah_formatted }}"
+             data-deal-type="{{ prop.deal_type }}">
+          <div class="card-loc">ID #{{ prop.id }} • {{ prop.deal_label }} • {{ prop.property_type_label }}</div>
+          <h1 class="section-title" style="margin-top:8px;">{{ prop.title }}</h1>
+          <div style="color:var(--muted);margin-top:6px;">
+            📍 {{ prop.city_name }}, {{ prop.area_name }} ({{ prop.state_name }})
+            {% if prop.address %}<br />🏠 {{ prop.address }}{% endif %}
+          </div>
+
+          <div class="detail-price-box">
+            <div class="price-primary" style="font-size:2rem;">{{ prop.price_usd_formatted }}</div>
+            <div class="price-secondary" style="font-size:0.95rem;">{{ prop.price_uah_formatted }}</div>
+          </div>
+
+          <div class="card-specs" style="font-size:0.95rem;gap:20px;">
+            <span>📐 Площа: <b>{{ prop.area_formatted }} м²</b></span>
+            {% if prop.rooms %}<span>🚪 Кімнат: <b>{{ prop.rooms }}</b></span>{% endif %}
+            {% if prop.floor %}<span>🏢 Поверх: <b>{{ prop.floor }}</b></span>{% endif %}
+            {% if prop.has_generator %}<span>⚡ <span data-uk="Генератор:" data-en="Generator:">Генератор:</span> <b>✅</b></span>{% endif %}
+            {% if prop.has_inverter %}<span>🔋 <span data-uk="Інвертор:" data-en="Inverter:">Інвертор:</span> <b>✅</b></span>{% endif %}
+            {% if prop.has_pool %}<span>🏊 <span data-uk="Басейн:" data-en="Pool:">Басейн:</span> <b>✅</b></span>{% endif %}
+            {% if prop.pet_friendly %}<span>🐾 <span data-uk="Тварини:" data-en="Pet-friendly:">Тварини:</span> <b>✅</b></span>{% endif %}
+            {% if prop.has_security %}<span>🛡 <span data-uk="Охорона:" data-en="Security:">Охорона:</span> <b>✅</b></span>{% endif %}
+            <span>👁 <span data-uk="Переглядів:" data-en="Views:">Переглядів:</span> <b>{{ prop.views_count or 0 }}</b></span>
+          </div>
+
+          <p class="detail-desc">{{ prop.description }}</p>
+
+          <div style="border:1px solid var(--border-soft);padding:14px 16px;margin-bottom:22px;font-size:0.86rem;color:var(--muted);">
+            <div style="color:var(--gold);text-transform:uppercase;letter-spacing:0.12em;font-size:0.72rem;margin-bottom:6px;"
+                 data-uk="Підтримка та контакти (ID #{{ prop.id }})" data-en="Support &amp; Contact Address (ID #{{ prop.id }})">
+              Підтримка та контакти (ID #{{ prop.id }})
+            </div>
+            {% if profile.get('office_address') %}<div>📍 {{ profile.get('office_address') }}</div>{% endif %}
+            {% if prop.get('contact_telegram') or profile.get('telegram_handle') %}<div>✈️ Telegram: {{ prop.get('contact_telegram') or profile.get('telegram_handle') }}</div>{% endif %}
+            {% if prop.get('contact_phone') or profile.get('phone') %}<div>📞 {{ prop.get('contact_phone') or profile.get('phone') }}</div>{% endif %}
+            {% if profile.get('support_contact') %}<div>🛟 {{ profile.get('support_contact') }}</div>{% endif %}
+          </div>
+
+          <form class="inquiry-form" id="inquiryForm" data-property-id="{{ prop.id }}">
+            <div class="section-kicker">Приватний перегляд</div>
+            <input class="noir-input" type="text" name="full_name" placeholder="Ваше ім'я" required />
+            <input class="noir-input" type="text" name="contact_info" placeholder="Телефон або Telegram @username" required />
+            <input class="noir-input" type="text" name="note" placeholder="Зручний день та час перегляду" />
+            <button type="submit" class="btn btn-gold">Замовити перегляд</button>
+            <div class="form-status" id="inquiryStatus"></div>
+          </form>
+
+          {% if bot_username %}
+          <a href="https://t.me/{{ bot_username }}?start=prop_{{ prop.id }}" target="_blank" rel="noopener"
+             class="btn btn-outline" style="width:100%;margin-top:12px;">
+            Відкрити об'єкт у Telegram-боті
+          </a>
+          {% endif %}
+          <button type="button" id="sharePropertyBtn" class="btn btn-outline" style="width:100%;margin-top:10px;"
+                  data-uk="Поділитися / Переслати в Telegram" data-en="Share / Forward to Telegram">
+            Поділитися / Переслати в Telegram
+          </button>
+          <script>
+            document.getElementById("sharePropertyBtn")?.addEventListener("click", () => {
+              const target = {% if bot_username %}"https://t.me/{{ bot_username }}?start=prop_{{ prop.id }}"{% else %}window.location.href{% endif %};
+              const text = {{ (prop.title ~ ' (#' ~ prop.id ~ ') — ' ~ prop.price_usd_formatted ~ ' | ' ~ prop.price_uah_formatted)|tojson }};
+              window.open("https://t.me/share/url?url=" + encodeURIComponent(target) + "&text=" + encodeURIComponent(text), "_blank", "noopener");
+            });
+          </script>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/app.js?v=3"></script>
+</body>
+</html>

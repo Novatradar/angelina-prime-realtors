@@ -1,0 +1,16 @@
+# Environments & secrets
+.env
+.venv/
+venv/
+
+# Runtime database & user uploads (persisted on Render disk in production)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

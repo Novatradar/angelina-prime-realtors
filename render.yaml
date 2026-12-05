@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: angelina-prime-realtors
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /health
+    disk:
+      name: prime-realtors-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_TELEGRAM_IDS
+        sync: false
+      - key: CHANNEL_ID
+        sync: false
+      - key: DEFAULT_USD_UAH_RATE
+        value: "41.5"
+      - key: DB_PATH
+        value: /var/data/prime_realtors.db
+      - key: UPLOADS_DIR
+        value: /var/data/uploads

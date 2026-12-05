@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram + Admin Simulator — {{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/preview.css?v=3" />
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-title">
+      <strong id="studioHeading">Angelina • PrimeRealtors — Interactive Preview Studio</strong>
+      <span id="studioSubheading">Test the Client Bot, Angelina's Phone Admin (/admin), Telegram Channel Auto-Post, and Live Noir Website</span>
+    </div>
+    <div class="studio-controls">
+      <button class="mode-btn active" id="modeClientBtn" type="button">Client Bot (/start)</button>
+      <button class="mode-btn" id="modeAdminBtn" type="button">Angelina Admin (/admin)</button>
+      <button class="mode-btn" id="langToggleBtn" type="button">Language: EN (Switch to UA)</button>
+      <a class="link-btn" id="openWebLink" href="/?lang=en" target="_blank" rel="noopener">Open Website Only ↗</a>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <section class="phone-shell" aria-label="Telegram Simulator">
+      <div class="phone-screen">
+        <div class="tg-header" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="tg-avatar">A</div>
+            <div class="tg-head-meta">
+              <strong id="tgBotTitle">{{ profile.get('brand_name', 'Angelina • PrimeRealtors') }}</strong>
+              <span id="tgBotSubtitle">bot • interactive preview</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="tg-mini-tab active" id="phoneClientTab">Client</button>
+            <button type="button" class="tg-mini-tab" id="phoneAdminTab">Admin</button>
+          </div>
+        </div>
+
+        <div class="tg-messages" id="tgMessages"></div>
+
+        <form class="tg-input-bar" id="tgInputForm">
+          <input type="file" id="tgPhotoInput" accept="image/*" hidden />
+          <button type="button" class="tg-attach-btn" id="tgAttachBtn" title="Attach photo">📎</button>
+          <input type="text" class="tg-text-input" id="tgTextInput" placeholder="Type a message or admin input…" autocomplete="off" />
+          <button type="submit" class="tg-send-btn" id="tgSendBtn">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="sync-card">
+        <div class="sync-card-head">
+          <h2 id="channelHeading">Telegram Channel Auto-Post Preview (@PrimeRealtorsVIP)</h2>
+          <span id="channelHint" style="font-size:0.78rem;color:var(--muted);">Auto-updates when Angelina publishes in /admin</span>
+        </div>
+        <div class="channel-feed" id="channelFeed">
+          <div class="channel-empty">Loading channel preview…</div>
+        </div>
+      </div>
+
+      <div class="sync-card">
+        <div class="sync-card-head">
+          <h2 id="webHeading">Live Noir / VIP Website (Auto-Synced)</h2>
+          <button class="mode-btn" id="refreshWebBtn" type="button" style="padding:5px 12px;font-size:0.78rem;">Refresh</button>
+        </div>
+        <iframe class="web-iframe" id="webPreviewFrame" src="/?lang=en" title="Noir VIP Page"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.__INITIAL_RATE__ = {{ rate }};
+    window.__INITIAL_RATE_SOURCE__ = {{ rate_source|tojson }};
+  </script>
+  <script src="/static/js/preview.js?v=10"></script>
+</body>
+</html>
