@@ -141,7 +141,12 @@ class Database:
         if self._pg_pool is None:
             import asyncpg
 
-            self._pg_pool = await asyncpg.create_pool(self.database_url, min_size=1, max_size=5)
+            self._pg_pool = await asyncpg.create_pool(
+                self.database_url,
+                min_size=1,
+                max_size=5,
+                statement_cache_size=0,
+            )
         return self._pg_pool
 
     async def close(self) -> None:
