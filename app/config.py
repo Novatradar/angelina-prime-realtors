@@ -26,6 +26,22 @@ def _resolve_path(raw: str, default: Path) -> Path:
     return candidate if candidate.is_absolute() else (BASE_DIR / candidate)
 
 
+def _detect_public_url() -> str:
+    explicit = os.getenv("PUBLIC_URL", "").strip()
+    if explicit:
+        return explicit.rstrip("/")
+    render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip()
+    if render_url:
+        return render_url.rstrip("/")
+    vercel_prod = os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "").strip()
+    if vercel_prod:
+        return f"https://{vercel_prod}".rstrip("/")
+    vercel_url = os.getenv("VERCEL_URL", "").strip()
+    if vercel_url:
+        return f"https://{vercel_url}".rstrip("/")
+    return "http://localhost:8000"
+
+
 @dataclass(frozen=True)
 class Settings:
     bot_token: str
@@ -41,18 +57,16 @@ class Settings:
 
 
 def load_settings() -> Settings:
+    is_vercel = bool(os.getenv("VERCEL", "").strip())
+    default_data_root = Path("/tmp/prime_realtors") if is_vercel else (BASE_DIR / "data")
     return Settings(
         bot_token=os.getenv("BOT_TOKEN", "").strip(),
         admin_ids=_parse_admin_ids(os.getenv("ADMIN_TELEGRAM_IDS", "")),
         channel_id=os.getenv("CHANNEL_ID", "").strip(),
-        public_url=(
-            os.getenv("PUBLIC_URL", "").strip()
-            or os.getenv("RENDER_EXTERNAL_URL", "").strip()
-            or "http://localhost:8000"
-        ).rstrip("/"),
+        public_url=_detect_public_url(),
         default_usd_uah_rate=float(os.getenv("DEFAULT_USD_UAH_RATE", "41.5")),
-        db_path=_resolve_path(os.getenv("DB_PATH", ""), BASE_DIR / "data" / "prime_realtors.db"),
-        uploads_dir=_resolve_path(os.getenv("UPLOADS_DIR", ""), BASE_DIR / "data" / "uploads"),
+        db_path=_resolve_path(os.getenv("DB_PATH", ""), default_data_root / "prime_realtors.db"),
+        uploads_dir=_resolve_path(os.getenv("UPLOADS_DIR", ""), default_data_root / "uploads"),
         host=os.getenv("HOST", "0.0.0.0"),
         port=int(os.getenv("PORT", "8000")),
         database_url=os.getenv("DATABASE_URL", "").strip(),

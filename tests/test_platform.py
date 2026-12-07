@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from aiogram.fsm.storage.base import StorageKey
+
 from app.bot.keyboards import (
     admin_menu_keyboard,
     deal_type_keyboard,
@@ -13,6 +15,7 @@ from app.bot.keyboards import (
     property_type_keyboard,
 )
 from app.bot.runner import create_bot_and_dispatcher, derive_webhook_secret
+from app.bot.storage import DatabaseFSMStorage
 from app.config import Settings, load_settings
 from app.database import Database, _normalize_pg_url, _pg_sql
 from app.exchange import parse_open_er_usd_rate, parse_privatbank_usd_rate
@@ -365,3 +368,39 @@ def test_postgres_sql_helpers() -> None:
         "SELECT * FROM t WHERE a = $1 AND b = '?' AND c = $2"
     )
     assert len(derive_webhook_secret("123456:ABC")) == 32
+
+
+def test_vercel_env_detection(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PUBLIC_URL", "")
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "")
+    monkeypatch.setenv("UPLOADS_DIR", "")
+    monkeypatch.setenv("DB_PATH", "")
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "angelina-prime.vercel.app")
+    settings = load_settings()
+    assert settings.public_url == "https://angelina-prime.vercel.app"
+    assert str(settings.uploads_dir) == "/tmp/prime_realtors/uploads"
+
+
+@pytest.mark.asyncio
+async def test_database_fsm_storage_persistence(tmp_path: Path) -> None:
+    db = Database(tmp_path / "fsm.db")
+    await db.init_db()
+    storage = DatabaseFSMStorage(db)
+    key = StorageKey(bot_id=1, chat_id=42, user_id=42)
+
+    assert await storage.get_state(key) is None
+    assert await storage.get_data(key) == {}
+
+    await storage.set_state(key, "AddPropertyFSM:title")
+    await storage.set_data(key, {"deal_type": "sale", "price_usd": 500000})
+
+    # Fresh storage instance reading same DB (simulates new serverless invocation)
+    storage2 = DatabaseFSMStorage(db)
+    assert await storage2.get_state(key) == "AddPropertyFSM:title"
+    assert await storage2.get_data(key) == {"deal_type": "sale", "price_usd": 500000}
+
+    await storage2.set_state(key, None)
+    await storage2.set_data(key, {})
+    assert await storage.get_state(key) is None
+    assert await storage.get_data(key) == {}

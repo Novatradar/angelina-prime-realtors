@@ -4,12 +4,12 @@ import hashlib
 import logging
 
 from aiogram import Bot, Dispatcher
-from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import BotCommand
 
 from app.bot.admin_handlers import router as admin_router
 from app.bot.client_handlers import router as client_router
 from app.bot.helpers import refresh_channel_member_count
+from app.bot.storage import DatabaseFSMStorage
 from app.config import Settings
 from app.database import Database
 
@@ -22,7 +22,7 @@ def derive_webhook_secret(bot_token: str) -> str:
 
 def create_bot_and_dispatcher(db: Database, settings: Settings) -> tuple[Bot, Dispatcher]:
     bot = Bot(token=settings.bot_token)
-    dp = Dispatcher(storage=MemoryStorage())
+    dp = Dispatcher(storage=DatabaseFSMStorage(db))
     dp["db"] = db
     dp["settings"] = settings
     dp.include_router(admin_router)
@@ -44,10 +44,17 @@ async def configure_bot_startup(bot: Bot, db: Database, settings: Settings) -> N
     logger.info("Telegram bot ready as @%s", me.username)
 
 
-async def register_bot_webhook(bot: Bot, dp: Dispatcher, db: Database, settings: Settings) -> None:
+async def register_bot_webhook(
+    bot: Bot,
+    dp: Dispatcher,
+    db: Database,
+    settings: Settings,
+    *,
+    webhook_url_override: str | None = None,
+) -> None:
     try:
         await configure_bot_startup(bot, db, settings)
-        webhook_url = f"{settings.public_url.rstrip('/')}/telegram/webhook"
+        webhook_url = webhook_url_override or f"{settings.public_url.rstrip('/')}/telegram/webhook"
         await bot.set_webhook(
             url=webhook_url,
             secret_token=derive_webhook_secret(settings.bot_token),

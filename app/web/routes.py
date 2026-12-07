@@ -153,6 +153,24 @@ def create_web_app(db: Database, settings: Settings, bot_holder: dict[str, Any] 
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @router.get("/api/setup-webhook")
+    async def setup_webhook(request: Request) -> dict[str, Any]:
+        holder = bot_holder or {}
+        bot = holder.get("bot")
+        dp = holder.get("dp")
+        if bot is None or dp is None or not settings.bot_token:
+            raise HTTPException(status_code=503, detail="BOT_TOKEN не налаштовано")
+        base_url = settings.public_url if settings.public_url.startswith("https://") else str(request.base_url).rstrip("/")
+        if not base_url.startswith("https://"):
+            return {"ok": False, "detail": "Webhook потребує HTTPS URL"}
+        from app.bot.runner import derive_webhook_secret, register_bot_webhook
+
+        secret = derive_webhook_secret(settings.bot_token)
+        holder["webhook_secret"] = secret
+        webhook_url = f"{base_url}/telegram/webhook"
+        await register_bot_webhook(bot, dp, db, settings, webhook_url_override=webhook_url)
+        return {"ok": True, "webhook_url": webhook_url}
+
     @router.get("/", response_class=HTMLResponse)
     async def index(request: Request) -> HTMLResponse:
         profile = await db.get_profile()

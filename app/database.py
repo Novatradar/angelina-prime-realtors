@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -134,10 +135,15 @@ class Database:
         self.database_url = _normalize_pg_url(database_url.strip())
         self.is_postgres = self.database_url.startswith("postgresql://")
         self._pg_pool: Any = None
+        self._pg_pool_loop: asyncio.AbstractEventLoop | None = None
         if not self.is_postgres:
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
     async def _get_pg_pool(self) -> Any:
+        loop = asyncio.get_running_loop()
+        if self._pg_pool is not None and self._pg_pool_loop is not loop:
+            self._pg_pool = None
+            self._pg_pool_loop = None
         if self._pg_pool is None:
             import asyncpg
 
@@ -147,6 +153,7 @@ class Database:
                 max_size=5,
                 statement_cache_size=0,
             )
+            self._pg_pool_loop = loop
         return self._pg_pool
 
     async def close(self) -> None:
@@ -247,6 +254,12 @@ class Database:
                     created_at TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS bot_fsm_state (
+                    storage_key TEXT PRIMARY KEY,
+                    state TEXT,
+                    data_json TEXT NOT NULL DEFAULT '{}'
+                );
+
                 CREATE INDEX IF NOT EXISTS idx_properties_filters
                     ON properties(status, deal_type, property_type, state_id, city_id, area_id);
                 """
@@ -336,6 +349,12 @@ class Database:
                     contact_info TEXT NOT NULL,
                     note TEXT,
                     created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS bot_fsm_state (
+                    storage_key TEXT PRIMARY KEY,
+                    state TEXT,
+                    data_json TEXT NOT NULL DEFAULT '{}'
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_properties_filters
@@ -863,3 +882,54 @@ class Database:
         async with self._session() as db:
             row = await db.fetchone("SELECT COUNT(*) AS cnt FROM properties")
             return int(row["cnt"]) if row else 0
+
+    # ---------- Persistent FSM Storage ----------
+
+    async def get_fsm_state(self, storage_key: str) -> str | None:
+        async with self._session() as db:
+            row = await db.fetchone(
+                "SELECT state FROM bot_fsm_state WHERE storage_key = ?",
+                (storage_key,),
+            )
+            return row["state"] if row else None
+
+    async def set_fsm_state(self, storage_key: str, state: str | None) -> None:
+        async with self._session() as db:
+            await db.execute(
+                """
+                INSERT INTO bot_fsm_state (storage_key, state, data_json)
+                VALUES (?, ?, '{}')
+                ON CONFLICT(storage_key) DO UPDATE SET state = excluded.state
+                """,
+                (storage_key, state),
+            )
+            if state is None:
+                await db.execute(
+                    "DELETE FROM bot_fsm_state WHERE storage_key = ? AND state IS NULL AND data_json = '{}'",
+                    (storage_key,),
+                )
+
+    async def get_fsm_data_json(self, storage_key: str) -> str:
+        async with self._session() as db:
+            row = await db.fetchone(
+                "SELECT data_json FROM bot_fsm_state WHERE storage_key = ?",
+                (storage_key,),
+            )
+            return str(row["data_json"]) if row and row.get("data_json") else "{}"
+
+    async def set_fsm_data_json(self, storage_key: str, data_json: str) -> None:
+        async with self._session() as db:
+            await db.execute(
+                """
+                INSERT INTO bot_fsm_state (storage_key, state, data_json)
+                VALUES (?, NULL, ?)
+                ON CONFLICT(storage_key) DO UPDATE SET data_json = excluded.data_json
+                """,
+                (storage_key, data_json),
+            )
+            if data_json == "{}":
+                await db.execute(
+                    "DELETE FROM bot_fsm_state WHERE storage_key = ? AND state IS NULL AND data_json = '{}'",
+                    (storage_key,),
+                )
+

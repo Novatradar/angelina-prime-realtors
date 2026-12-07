@@ -42,17 +42,19 @@ cp .env.example .env
 
 ---
 
-## 3. Деплой на Render (100% безкоштовно назавжди)
+## 3. Деплой у хмарі (100% безкоштовно назавжди, без кредитної картки — Vercel + Neon)
 
-У корені проєкту вже підготовлені [`Dockerfile`](Dockerfile) та [`render.yaml`](render.yaml) для безкоштовного тарифу Render (`plan: free` у регіоні `frankfurt`) з **Telegram Webhook** і підтримкою **PostgreSQL (`DATABASE_URL`)**:
+У проєкті налаштовані [`vercel.json`](vercel.json), [`api/index.py`](api/index.py) і постійне FSM-сховище у PostgreSQL ([`app/bot/storage.py`](app/bot/storage.py)):
 
-1. Створіть безкоштовну базу PostgreSQL на **[Neon](https://neon.tech/)** (тариф Free назавжди, без картки) і скопіюйте `DATABASE_URL` (`postgresql://...`).
-2. Завантажте цей репозиторій на свій GitHub (файл `.env` автоматично ігнорується через `.gitignore`).
-3. У Render Dashboard натисніть **New + → Blueprint** і підключіть GitHub-репозиторій.
-4. Введіть змінні середовища:
-   - `BOT_TOKEN` — токен вашого бота
-   - `ADMIN_TELEGRAM_IDS` — ваш Telegram ID (та ID Ангеліни через кому)
-   - `CHANNEL_ID` — `@angelinaprimesvip`
-   - `DATABASE_URL` — рядок підключення з Neon
-5. На `https://...` бот автоматично працює у режимі **Webhook** (Render Free сам прокидається при кожному повідомленні в Telegram; за бажанням можна додати безкоштовний пінг `/health` кожні 10 хвилин через UptimeRobot / cron-job.org).
-6. Після запуску на Render **зупиніть локальний `./run.sh` на Mac**.
+1. Створіть безкоштовну базу PostgreSQL на **[Neon](https://neon.tech/)** і скопіюйте `DATABASE_URL`.
+2. Імпортуйте GitHub-репозиторій на **[Vercel](https://vercel.com/new)** (план **Hobby** — \$0 назавжди, без картки).
+3. У **Environment Variables** додайте:
+   - `BOT_TOKEN`
+   - `ADMIN_TELEGRAM_IDS`
+   - `CHANNEL_ID` (`@angelinaprimesvip`)
+   - `DATABASE_URL` (ваш Neon URL)
+   - `DEFAULT_USD_UAH_RATE` (`41.5`)
+4. Натисніть **Deploy**, відкрийте отриманий сайт один раз (або `https://<your-app>.vercel.app/api/setup-webhook`) — Telegram Webhook підключиться автоматично.
+5. Зупиніть локальний `./run.sh` на Mac.
+
+*(Для контейнерного хостингу також збережені [`Dockerfile`](Dockerfile) та [`render.yaml`](render.yaml).)*
