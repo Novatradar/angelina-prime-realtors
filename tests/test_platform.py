@@ -12,9 +12,9 @@ from app.bot.keyboards import (
     property_card_keyboard,
     property_type_keyboard,
 )
-from app.bot.runner import create_bot_and_dispatcher
+from app.bot.runner import create_bot_and_dispatcher, derive_webhook_secret
 from app.config import Settings, load_settings
-from app.database import Database
+from app.database import Database, _normalize_pg_url, _pg_sql
 from app.exchange import parse_open_er_usd_rate, parse_privatbank_usd_rate
 from app.seed import seed_initial_data
 from app.texts import build_share_url, format_bio_text, format_property_caption, format_uah, format_usd
@@ -329,8 +329,23 @@ async def test_bot_and_dispatcher_wiring(tmp_path: Path) -> None:
     db = Database(settings.db_path)
     await db.init_db()
     bot, dp = create_bot_and_dispatcher(db, settings)
+    secret = derive_webhook_secret(settings.bot_token)
+    app = create_web_app(
+        db,
+        settings,
+        bot_holder={"bot": bot, "dp": dp, "webhook_secret": secret},
+    )
     try:
         assert dp.sub_routers
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            bad_wh = await client.post("/telegram/webhook", json={"update_id": 1})
+            assert bad_wh.status_code == 403
+
+            seed_img = await client.get("/uploads/seed_apartment.jpg")
+            assert seed_img.status_code == 200
+
+            trav = await client.get("/uploads/..%2F.env")
+            assert trav.status_code == 404
     finally:
         await bot.session.close()
 
@@ -340,3 +355,11 @@ def test_render_external_url_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://angelina-prime-realtors.onrender.com/")
     settings = load_settings()
     assert settings.public_url == "https://angelina-prime-realtors.onrender.com"
+
+
+def test_postgres_sql_helpers() -> None:
+    assert _normalize_pg_url("postgres://u:p@h/db") == "postgresql://u:p@h/db"
+    assert _pg_sql("SELECT * FROM t WHERE a = ? AND b = '?' AND c = ?") == (
+        "SELECT * FROM t WHERE a = $1 AND b = '?' AND c = $2"
+    )
+    assert len(derive_webhook_secret("123456:ABC")) == 32

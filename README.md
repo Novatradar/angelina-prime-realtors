@@ -42,13 +42,17 @@ cp .env.example .env
 
 ---
 
-## 3. Деплой на Render (24/7 у хмарі)
+## 3. Деплой на Render (100% безкоштовно назавжди)
 
-У корені проєкту вже підготовлені [`Dockerfile`](Dockerfile) та [`render.yaml`](render.yaml) (Blueprint для Render з persistent disk `/var/data` у регіоні `frankfurt`):
-1. Завантажте цей репозиторій на свій GitHub (файл `.env` автоматично ігнорується через `.gitignore`).
-2. У Render Dashboard натисніть **New + → Blueprint** і підключіть GitHub-репозиторій.
-3. Введіть змінні середовища:
+У корені проєкту вже підготовлені [`Dockerfile`](Dockerfile) та [`render.yaml`](render.yaml) для безкоштовного тарифу Render (`plan: free` у регіоні `frankfurt`) з **Telegram Webhook** і підтримкою **PostgreSQL (`DATABASE_URL`)**:
+
+1. Створіть безкоштовну базу PostgreSQL на **[Neon](https://neon.tech/)** (тариф Free назавжди, без картки) і скопіюйте `DATABASE_URL` (`postgresql://...`).
+2. Завантажте цей репозиторій на свій GitHub (файл `.env` автоматично ігнорується через `.gitignore`).
+3. У Render Dashboard натисніть **New + → Blueprint** і підключіть GitHub-репозиторій.
+4. Введіть змінні середовища:
    - `BOT_TOKEN` — токен вашого бота
    - `ADMIN_TELEGRAM_IDS` — ваш Telegram ID (та ID Ангеліни через кому)
-   - `CHANNEL_ID` — `@username` або ID каналу (необов'язково)
-4. Після успішного запуску на Render **зупиніть локальний `./run.sh` на Mac**, щоб уникнути конфлікту двох активних polling-підключень для одного `BOT_TOKEN`.
+   - `CHANNEL_ID` — `@angelinaprimesvip`
+   - `DATABASE_URL` — рядок підключення з Neon
+5. На `https://...` бот автоматично працює у режимі **Webhook** (Render Free сам прокидається при кожному повідомленні в Telegram; за бажанням можна додати безкоштовний пінг `/health` кожні 10 хвилин через UptimeRobot / cron-job.org).
+6. Після запуску на Render **зупиніть локальний `./run.sh` на Mac**.

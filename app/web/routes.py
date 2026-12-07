@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import hmac
 import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse
+from aiogram.types import Update
+from fastapi import APIRouter, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -93,9 +95,59 @@ def create_web_app(db: Database, settings: Settings, bot_holder: dict[str, Any] 
     app = FastAPI(title="Angelina • PrimeRealtors", docs_url=None, redoc_url=None)
     settings.uploads_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
-    app.mount("/uploads", StaticFiles(directory=str(settings.uploads_dir)), name="uploads")
 
     router = APIRouter()
+
+    @router.get("/uploads/{file_path:path}")
+    async def serve_upload(file_path: str) -> FileResponse:
+        uploads_root = settings.uploads_dir.resolve()
+        candidate = (uploads_root / file_path).resolve()
+        try:
+            candidate.relative_to(uploads_root)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail="Файл не знайдено") from exc
+
+        if candidate.is_file():
+            return FileResponse(candidate)
+
+        seed_candidate = Path(__file__).resolve().parent.parent / "seed_assets" / candidate.name
+        if seed_candidate.is_file():
+            return FileResponse(seed_candidate)
+
+        file_id = await db.get_media_by_file_path(file_path)
+        bot = (bot_holder or {}).get("bot")
+        if file_id and bot is not None:
+            try:
+                tg_file = await bot.get_file(file_id)
+                if tg_file.file_path:
+                    candidate.parent.mkdir(parents=True, exist_ok=True)
+                    await bot.download_file(tg_file.file_path, destination=candidate)
+                    if candidate.is_file():
+                        return FileResponse(candidate)
+            except Exception:
+                pass
+
+        raise HTTPException(status_code=404, detail="Файл не знайдено")
+
+    @router.post("/telegram/webhook")
+    async def telegram_webhook(
+        request: Request,
+        x_telegram_bot_api_secret_token: str | None = Header(default=None),
+    ) -> dict[str, bool]:
+        holder = bot_holder or {}
+        bot = holder.get("bot")
+        dp = holder.get("dp")
+        expected_secret = str(holder.get("webhook_secret") or "")
+        if bot is None or dp is None or not expected_secret:
+            raise HTTPException(status_code=503, detail="Webhook не налаштовано")
+        if not x_telegram_bot_api_secret_token or not hmac.compare_digest(
+            x_telegram_bot_api_secret_token, expected_secret
+        ):
+            raise HTTPException(status_code=403, detail="Forbidden")
+        payload = await request.json()
+        update = Update.model_validate(payload, context={"bot": bot})
+        await dp.feed_webhook_update(bot, update)
+        return {"ok": True}
 
     @router.get("/health")
     async def health() -> dict[str, str]:

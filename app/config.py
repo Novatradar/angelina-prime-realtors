@@ -37,6 +37,7 @@ class Settings:
     uploads_dir: Path
     host: str
     port: int
+    database_url: str = ""
 
 
 def load_settings() -> Settings:
@@ -54,4 +55,5 @@ def load_settings() -> Settings:
         uploads_dir=_resolve_path(os.getenv("UPLOADS_DIR", ""), BASE_DIR / "data" / "uploads"),
         host=os.getenv("HOST", "0.0.0.0"),
         port=int(os.getenv("PORT", "8000")),
+        database_url=os.getenv("DATABASE_URL", "").strip(),
     )
