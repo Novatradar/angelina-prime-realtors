@@ -44,7 +44,7 @@ cp .env.example .env
 
 ## 3. Деплой у хмарі (100% безкоштовно назавжди, без кредитної картки — Vercel + Neon)
 
-У проєкті налаштовані [`vercel.json`](vercel.json), [`api/index.py`](api/index.py) і постійне FSM-сховище у PostgreSQL ([`app/bot/storage.py`](app/bot/storage.py)):
+У проєкті налаштовані [`vercel.json`](vercel.json), [`index.py`](index.py) і постійне FSM-сховище у PostgreSQL ([`app/bot/storage.py`](app/bot/storage.py)):
 
 1. Створіть безкоштовну базу PostgreSQL на **[Neon](https://neon.tech/)** і скопіюйте `DATABASE_URL`.
 2. Імпортуйте GitHub-репозиторій на **[Vercel](https://vercel.com/new)** (план **Hobby** — \$0 назавжди, без картки).
