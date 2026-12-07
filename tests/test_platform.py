@@ -358,7 +358,9 @@ def test_render_external_url_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_postgres_sql_helpers() -> None:
-    assert _normalize_pg_url("postgres://u:p@h/db") == "postgresql://u:p@h/db"
+    assert _normalize_pg_url("postgres://u:p@h/db?sslmode=require&channel_binding=require") == (
+        "postgresql://u:p@h/db?sslmode=require"
+    )
     assert _pg_sql("SELECT * FROM t WHERE a = ? AND b = '?' AND c = ?") == (
         "SELECT * FROM t WHERE a = $1 AND b = '?' AND c = $2"
     )

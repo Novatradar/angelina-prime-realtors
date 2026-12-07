@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import aiosqlite
 
@@ -13,7 +14,12 @@ def _utc_now() -> str:
 
 def _normalize_pg_url(url: str) -> str:
     if url.startswith("postgres://"):
-        return "postgresql://" + url[len("postgres://") :]
+        url = "postgresql://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        parsed = urlparse(url)
+        if parsed.query:
+            filtered = [(k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True) if k != "channel_binding"]
+            url = urlunparse(parsed._replace(query=urlencode(filtered)))
     return url
 
 
