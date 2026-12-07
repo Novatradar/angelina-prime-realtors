@@ -57,8 +57,13 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    is_vercel = bool(os.getenv("VERCEL", "").strip())
-    default_data_root = Path("/tmp/prime_realtors") if is_vercel else (BASE_DIR / "data")
+    is_serverless = bool(
+        os.getenv("VERCEL", "").strip()
+        or os.getenv("VERCEL_ENV", "").strip()
+        or os.getenv("AWS_LAMBDA_FUNCTION_NAME", "").strip()
+        or not os.access(BASE_DIR, os.W_OK)
+    )
+    default_data_root = Path("/tmp/prime_realtors") if is_serverless else (BASE_DIR / "data")
     return Settings(
         bot_token=os.getenv("BOT_TOKEN", "").strip(),
         admin_ids=_parse_admin_ids(os.getenv("ADMIN_TELEGRAM_IDS", "")),

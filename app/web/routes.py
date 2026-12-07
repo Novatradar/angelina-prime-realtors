@@ -93,8 +93,13 @@ def _enrich_property(prop: dict[str, Any]) -> dict[str, Any]:
 
 def create_web_app(db: Database, settings: Settings, bot_holder: dict[str, Any] | None = None) -> FastAPI:
     app = FastAPI(title="Angelina • PrimeRealtors", docs_url=None, redoc_url=None)
-    settings.uploads_dir.mkdir(parents=True, exist_ok=True)
-    app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
+    try:
+        settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        Path("/tmp/prime_realtors/uploads").mkdir(parents=True, exist_ok=True)
+    static_dir = WEB_DIR / "static"
+    if static_dir.is_dir():
+        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
     router = APIRouter()
 
